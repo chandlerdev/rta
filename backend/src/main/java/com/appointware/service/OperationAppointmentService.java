@@ -45,32 +45,41 @@ public class OperationAppointmentService {
         } else {
             a = new AccountsOperationAppointment();
             a.setIsCompleted(0);
+            // The legacy table's text columns are NOT NULL: a new row starts
+            // with "" (not NULL) in completed_time, as the old PHP did.
+            a.setCompletedTime("");
         }
-        a.setSurgeryName(req.getSurgeryName());
-        a.setSurgeryDurationTime(req.getSurgeryDurationTime());
-        a.setDoctor(req.getDoctor());
+        // Same reason: an omitted text field is stored as "" instead of NULL,
+        // which the legacy table refuses.
+        a.setSurgeryName(orEmpty(req.getSurgeryName()));
+        a.setSurgeryDurationTime(orEmpty(req.getSurgeryDurationTime()));
+        a.setDoctor(orEmpty(req.getDoctor()));
         a.setHospital(req.getHospital());
-        a.setPatientName(req.getPatientName());
-        a.setPhone(req.getPhone());
-        a.setEmail(req.getEmail());
-        a.setDate(req.getDate());
-        a.setSurgeryStartTime(req.getSurgeryStartTime());
-        a.setSurgeryDetails(req.getSurgeryDetails());
-        a.setAttenderName(req.getAttenderName());
-        a.setAttenderPhoneNumber(req.getAttenderPhoneNumber());
-        a.setDropOffTime(req.getDropOffTime());
-        a.setPharmacy(req.getPharmacy());
-        a.setMedicineNames(req.getMedicineNames());
-        a.setNotifications(req.getNotifications());
-        a.setNotificationTime(req.getNotificationTime());
-        a.setIsAttender(req.getIsAttender());
-        a.setProcedureCategory(req.getProcedureCategory());
-        a.setProcedureShortDescription(req.getProcedureShortDescription());
-        a.setProcedureDetailedDescription(req.getProcedureDetailedDescription());
-        a.setProcedureMedicationsInstructions(req.getProcedureMedicationsInstructions());
-        a.setDosageGuidelines(req.getDosageGuidelines());
-        a.setNotesWarnings(req.getNotesWarnings());
+        a.setPatientName(orEmpty(req.getPatientName()));
+        a.setPhone(orEmpty(req.getPhone()));
+        a.setEmail(orEmpty(req.getEmail()));
+        a.setDate(orEmpty(req.getDate()));
+        a.setSurgeryStartTime(orEmpty(req.getSurgeryStartTime()));
+        a.setSurgeryDetails(orEmpty(req.getSurgeryDetails()));
+        a.setAttenderName(orEmpty(req.getAttenderName()));
+        a.setAttenderPhoneNumber(orEmpty(req.getAttenderPhoneNumber()));
+        a.setDropOffTime(orEmpty(req.getDropOffTime()));
+        a.setPharmacy(orEmpty(req.getPharmacy()));
+        a.setMedicineNames(orEmpty(req.getMedicineNames()));
+        a.setNotifications(orEmpty(req.getNotifications()));
+        a.setNotificationTime(orEmpty(req.getNotificationTime()));
+        a.setIsAttender(req.getIsAttender() == null ? 0 : req.getIsAttender());
+        a.setProcedureCategory(orEmpty(req.getProcedureCategory()));
+        a.setProcedureShortDescription(orEmpty(req.getProcedureShortDescription()));
+        a.setProcedureDetailedDescription(orEmpty(req.getProcedureDetailedDescription()));
+        a.setProcedureMedicationsInstructions(orEmpty(req.getProcedureMedicationsInstructions()));
+        a.setDosageGuidelines(orEmpty(req.getDosageGuidelines()));
+        a.setNotesWarnings(orEmpty(req.getNotesWarnings()));
         return repo.save(a);
+    }
+
+    private static String orEmpty(String s) {
+        return s == null ? "" : s;
     }
 
     @Transactional
